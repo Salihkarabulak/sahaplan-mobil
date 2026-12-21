@@ -1,0 +1,244 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/veritabani.dart';
+import '../models/rezervasyon.dart';
+import '../models/saha.dart';
+import '../utils/tarih.dart';
+import 'saha_ekle_ekrani.dart';
+
+/// Demo amacli sabit yonetici PIN'i. Gercek uygulamada sunucuda dogrulanmali.
+const yoneticiPin = '1234';
+
+class YoneticiPinDialog extends StatefulWidget {
+  const YoneticiPinDialog({super.key});
+
+  @override
+  State<YoneticiPinDialog> createState() => _YoneticiPinDialogState();
+}
+
+class _YoneticiPinDialogState extends State<YoneticiPinDialog> {
+  final _pin = TextEditingController();
+  String? _hata;
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
+
+  void _kontrolEt() {
+    if (_pin.text == yoneticiPin) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() => _hata = 'PIN hatali');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Yonetici Girisi'),
+      content: TextField(
+        controller: _pin,
+        autofocus: true,
+        obscureText: true,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(labelText: 'PIN', errorText: _hata),
+        onSubmitted: (_) => _kontrolEt(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Vazgec'),
+        ),
+        FilledButton(onPressed: _kontrolEt, child: const Text('Giris')),
+      ],
+    );
+  }
+}
+
+/// Yonetici paneli: bekleyen talepler ve saha yonetimi.
+class YonetimEkrani extends StatelessWidget {
+  const YonetimEkrani({super.key, required this.vt});
+
+  final Veritabani vt;
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Yonetim'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.inbox_outlined), text: 'Talepler'),
+              Tab(icon: Icon(Icons.stadium_outlined), text: 'Sahalar'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _TaleplerSekmesi(vt: vt),
+            _SahalarSekmesi(vt: vt),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------- Talepler ----------------
+
+class _TaleplerSekmesi extends StatefulWidget {
+  const _TaleplerSekmesi({required this.vt});
+
+  final Veritabani vt;
+
+  @override
+  State<_TaleplerSekmesi> createState() => _TaleplerSekmesiState();
+}
+
+class _TaleplerSekmesiState extends State<_TaleplerSekmesi> {
+  late Future<List<Rezervasyon>> _talepler;
+
+  @override
+  void initState() {
+    super.initState();
+    _yukle();
+  }
+
+  void _yukle() {
+    _talepler = widget.vt.rezervasyonlar(durum: RezervasyonDurumu.beklemede);
+  }
+
+  Future<void> _karar(Rezervasyon r, RezervasyonDurumu yeni) async {
+    await widget.vt.durumGuncelle(r.id!, yeni);
+    if (!mounted) return;
+    setState(_yukle);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${r.takipKodu}: ${yeni.etiket}')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Rezervasyon>>(
+      future: _talepler,
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final talepler = snap.data!;
+        if (talepler.isEmpty) {
+          return const Center(child: Text('Bekleyen talep yok.'));
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: talepler.length,
+          itemBuilder: (context, i) {
+            final r = talepler[i];
+            return Card(
+              child: ListTile(
+                title: Text(r.sahaAdi ?? ''),
+                subtitle: Text(
+                  '${tarihGoster(r.tarih)} · ${r.saatAraligi}\n'
+                  '${r.adSoyad} · ${r.telefon}\n${r.takipKodu}',
+                ),
+                isThreeLine: true,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Onayla',
+                      icon: const Icon(Icons.check_circle, color: Colors.green),
+                      onPressed: () => _karar(r, RezervasyonDurumu.onaylandi),
+                    ),
+                    IconButton(
+                      tooltip: 'Reddet',
+                      icon: const Icon(Icons.cancel, color: Colors.red),
+                      onPressed: () => _karar(r, RezervasyonDurumu.reddedildi),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+// ---------------- Sahalar ----------------
+
+class _SahalarSekmesi extends StatefulWidget {
+  const _SahalarSekmesi({required this.vt});
+
+  final Veritabani vt;
+
+  @override
+  State<_SahalarSekmesi> createState() => _SahalarSekmesiState();
+}
+
+class _SahalarSekmesiState extends State<_SahalarSekmesi> {
+  late Future<List<Saha>> _sahalar;
+
+  @override
+  void initState() {
+    super.initState();
+    _yukle();
+  }
+
+  void _yukle() {
+    _sahalar = widget.vt.sahalar(sadeceAktif: false);
+  }
+
+  Future<void> _sahaEkle() async {
+    final eklendi = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => SahaEkleEkrani(vt: widget.vt)),
+    );
+    if (eklendi == true && mounted) setState(_yukle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _sahaEkle,
+        icon: const Icon(Icons.add),
+        label: const Text('Saha Ekle'),
+      ),
+      body: FutureBuilder<List<Saha>>(
+        future: _sahalar,
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final sahalar = snap.data!;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+            children: [
+              for (final s in sahalar)
+                Card(
+                  child: SwitchListTile(
+                    title: Text(s.ad),
+                    subtitle: Text(
+                      '${s.turAdi} · ${s.saatlikUcret.toStringAsFixed(0)} TL · '
+                      '${s.acilisSaati}:00-${s.kapanisSaati}:00',
+                    ),
+                    value: s.aktifMi,
+                    onChanged: (aktif) async {
+                      await widget.vt.sahaAktiflikDegistir(s.id!, aktif);
+                      if (mounted) setState(_yukle);
+                    },
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

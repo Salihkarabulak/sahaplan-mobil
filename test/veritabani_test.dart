@@ -1,0 +1,99 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sahaplan_mobil/data/veritabani.dart';
+import 'package:sahaplan_mobil/models/rezervasyon.dart';
+import 'package:sahaplan_mobil/models/saha.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  late Veritabani vt;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+  });
+
+  setUp(() async {
+    vt = await Veritabani.ac(yol: inMemoryDatabasePath);
+  });
+
+  tearDown(() => vt.kapat());
+
+  test('ilk acilista 3 ornek saha gelir', () async {
+    expect((await vt.sahalar()).length, 3);
+  });
+
+  test('pasif saha listede gorunmez, yonetici listesinde gorunur', () async {
+    final saha = (await vt.sahalar()).first;
+    await vt.sahaAktiflikDegistir(saha.id!, false);
+    expect((await vt.sahalar()).length, 2);
+    expect((await vt.sahalar(sadeceAktif: false)).length, 3);
+  });
+
+  test('saha eklenir, ayni isim ikinci kez eklenemez', () async {
+    await vt.sahaEkle(const Saha(ad: 'Yeni Saha', saatlikUcret: 1000));
+    expect((await vt.sahalar()).any((s) => s.ad == 'Yeni Saha'), isTrue);
+    expect(
+      () => vt.sahaEkle(const Saha(ad: 'Yeni Saha', saatlikUcret: 1000)),
+      throwsA(isA<DatabaseException>()),
+    );
+  });
+
+  test('rezervasyon olusur, takip kodu TKP-XXXXXX bicimindedir', () async {
+    final saha = (await vt.sahalar()).first;
+    final rez = await vt.rezervasyonOlustur(
+      sahaId: saha.id!, tarih: '2026-12-25', saat: 20,
+      adSoyad: 'Ali Veli', telefon: '5321234567',
+    );
+    expect(rez.takipKodu, matches(RegExp(r'^TKP-[0-9A-F]{6}$')));
+    expect(rez.durum, RezervasyonDurumu.beklemede);
+    expect(await vt.doluSaatler(saha.id!, '2026-12-25'), {20});
+  });
+
+  test('ayni saate ikinci aktif rezervasyon yapilamaz', () async {
+    final saha = (await vt.sahalar()).first;
+    Future<Rezervasyon> yap() => vt.rezervasyonOlustur(
+          sahaId: saha.id!, tarih: '2026-12-25', saat: 20,
+          adSoyad: 'Ali Veli', telefon: '5321234567',
+        );
+    await yap();
+    expect(yap, throwsA(isA<SaatDoluHatasi>()));
+  });
+
+  test('reddedilen rezervasyonun saati tekrar alinabilir', () async {
+    final saha = (await vt.sahalar()).first;
+    final ilk = await vt.rezervasyonOlustur(
+      sahaId: saha.id!, tarih: '2026-12-25', saat: 20,
+      adSoyad: 'Ali Veli', telefon: '5321234567',
+    );
+    await vt.durumGuncelle(ilk.id!, RezervasyonDurumu.reddedildi);
+    expect(await vt.doluSaatler(saha.id!, '2026-12-25'), isEmpty);
+
+    await vt.rezervasyonOlustur(
+      sahaId: saha.id!, tarih: '2026-12-25', saat: 20,
+      adSoyad: 'Ayse Kaya', telefon: '05551234567',
+    );
+    expect(await vt.doluSaatler(saha.id!, '2026-12-25'), {20});
+  });
+
+  test('bekleyen talepler saha adiyla gelir, onaylaninca listeden cikar', () async {
+    final saha = (await vt.sahalar()).first;
+    final rez = await vt.rezervasyonOlustur(
+      sahaId: saha.id!, tarih: '2026-12-25', saat: 18,
+      adSoyad: 'Ali Veli', telefon: '5321234567',
+    );
+    var bekleyen = await vt.rezervasyonlar(durum: RezervasyonDurumu.beklemede);
+    expect(bekleyen.single.sahaAdi, saha.ad);
+
+    await vt.durumGuncelle(rez.id!, RezervasyonDurumu.onaylandi);
+    bekleyen = await vt.rezervasyonlar(durum: RezervasyonDurumu.beklemede);
+    expect(bekleyen, isEmpty);
+    expect(await vt.doluSaatler(saha.id!, '2026-12-25'), {18});
+  });
+
+  test('telefon dogrulamasi Django ile ayni kurali uygular', () {
+    expect(telefonRegex.hasMatch('5321234567'), isTrue);
+    expect(telefonRegex.hasMatch('05321234567'), isTrue);
+    expect(telefonRegex.hasMatch('4321234567'), isFalse);
+    expect(telefonRegex.hasMatch('532123456'), isFalse);
+  });
+}
