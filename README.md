@@ -1,6 +1,6 @@
 # SahaPlan Mobil
 
-BIL403 Grup 17'nin SahaPlan (Django) projesinin **sadeleştirilmiş Flutter mobil sürümü**.
+SahaPlan halı saha rezervasyon uygulamasının (Django) **sadeleştirilmiş Flutter mobil sürümü**.
 Sunucu gerektirmez; tüm veriler telefonda **SQLite** (`sqflite`) ile tutulur.
 
 ## Ekranlar
