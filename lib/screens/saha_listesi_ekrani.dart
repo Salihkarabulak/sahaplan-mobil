@@ -25,7 +25,10 @@ class _SahaListesiEkraniState extends State<SahaListesiEkrani> {
   }
 
   Future<void> _yenile() async {
-    setState(() => _sahalar = widget.vt.sahalar());
+    // Suslu parantez sart: `=>` Future dondurur ve setState hata verir.
+    setState(() {
+      _sahalar = widget.vt.sahalar();
+    });
     await _sahalar;
   }
 

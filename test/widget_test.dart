@@ -51,4 +51,46 @@ void main() {
     expect(find.text('PIN hatalı'), findsOneWidget);
     expect(find.text('Talepler'), findsNothing);
   });
+
+  testWidgets('yoneticinin ekledigi saha ana ekranda gorunur', (tester) async {
+    final vt = (await tester.runAsync(
+      () => Veritabani.ac(yol: inMemoryDatabasePath),
+    ))!;
+    addTearDown(() => tester.runAsync(vt.kapat));
+
+    Future<void> bekle() async {
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(SahaPlanUygulamasi(vt: vt));
+    await bekle();
+    await tester.tap(find.byTooltip('Yönetici Girişi'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.tap(find.text('Giriş'));
+    await tester.pump(const Duration(seconds: 1));
+    await bekle();
+    await tester.tap(find.text('Sahalar'));
+    await tester.pump(const Duration(seconds: 1));
+    await bekle();
+    await tester.tap(find.text('Saha Ekle'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Saha Adı'), 'Deneme Sahası');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Saatlik Ücret'), '1000');
+    await tester.ensureVisible(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
+    await bekle();
+    await bekle();
+    expect(find.text('Deneme Sahası'), findsOneWidget); // yonetim listesi
+
+    await tester.pageBack();
+    await bekle();
+    await bekle();
+    expect(find.text('Yönetim'), findsNothing);
+    expect(find.text('Deneme Sahası'), findsOneWidget); // ana ekran
+  });
 }
