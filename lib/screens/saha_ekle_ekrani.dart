@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../data/veritabani.dart';
 import '../models/saha.dart';
+import '../utils/tarih.dart';
 
 /// Yonetici icin yeni saha ekleme formu. Eklenirse `true` ile geri doner.
 class SahaEkleEkrani extends StatefulWidget {
@@ -131,15 +132,20 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
                 ),
               ],
             ),
-            if (_kapanis <= _acilis)
+            if (_kapanis == _acilis)
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('Kapanış saati açılış saatinden sonra olmalı.',
+                child: Text('Açılış ve kapanış saati aynı olamaz.',
                     style: TextStyle(color: Colors.red)),
+              )
+            else if (_kapanis < _acilis)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('Kapanış: ertesi gün ${saatGoster(_kapanis)}'),
               ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: _kapanis > _acilis ? _kaydet : null,
+              onPressed: _kapanis != _acilis ? _kaydet : null,
               icon: const Icon(Icons.save),
               label: const Text('Kaydet'),
             ),

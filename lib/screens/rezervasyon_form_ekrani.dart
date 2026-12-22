@@ -59,8 +59,6 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
 
   @override
   Widget build(BuildContext context) {
-    final saatMetni =
-        '${widget.saat.toString().padLeft(2, '0')}:00 - ${(widget.saat + 1).toString().padLeft(2, '0')}:00';
     return Scaffold(
       appBar: AppBar(title: const Text('Rezervasyon Talebi')),
       body: Form(
@@ -72,7 +70,9 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
               child: ListTile(
                 leading: const Icon(Icons.event_available),
                 title: Text(widget.saha.ad),
-                subtitle: Text('${tarihGoster(widget.tarih)} · $saatMetni'),
+                subtitle: Text(
+                  '${tarihGoster(widget.tarih, widget.saat)} · ${saatAraligiGoster(widget.saat)}',
+                ),
                 trailing: Text('${widget.saha.saatlikUcret.toStringAsFixed(0)} TL'),
               ),
             ),

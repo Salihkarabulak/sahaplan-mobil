@@ -6,7 +6,7 @@ class Saha {
   final String zemin;
   final double saatlikUcret;
   final int acilisSaati; // 0-23
-  final int kapanisSaati; // 1-24
+  final int kapanisSaati; // 1-24; acilistan kucukse ertesi gun kapanir
   final bool aktifMi;
 
   const Saha({
@@ -22,9 +22,15 @@ class Saha {
 
   String get turAdi => kapaliMi ? 'Kapalı Saha' : 'Açık Saha';
 
+  /// Gece yarisini gecip ertesi gun mu kapaniyor? (orn. 10:00 - 02:00)
+  bool get ertesiGunKapanir => kapanisSaati < acilisSaati;
+
   /// Sahada rezervasyon yapilabilecek baslangic saatleri (orn. 9, 10, ... 22).
-  List<int> get saatler =>
-      [for (var s = acilisSaati; s < kapanisSaati; s++) s];
+  /// Gece yarisindan sonrasi 24, 25... diye devam eder: 25 = ertesi gun 01:00.
+  List<int> get saatler {
+    final bitis = ertesiGunKapanir ? kapanisSaati + 24 : kapanisSaati;
+    return [for (var s = acilisSaati; s < bitis; s++) s];
+  }
 
   Map<String, Object?> toMap() => {
         'id': id,

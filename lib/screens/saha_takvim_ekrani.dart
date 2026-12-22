@@ -18,7 +18,11 @@ class SahaTakvimEkrani extends StatefulWidget {
 }
 
 class _SahaTakvimEkraniState extends State<SahaTakvimEkrani> {
-  final _gunler = [for (var i = 0; i < 7; i++) bugun().add(Duration(days: i))];
+  late final _gunler = [
+    // Gece yarisindan sonra, dun acilan sahanin kalan saatleri de alinabilsin.
+    if (!_gecmisMi(_dun, widget.saha.saatler.last)) _dun,
+    for (var i = 0; i < 7; i++) bugun().add(Duration(days: i)),
+  ];
   late DateTime _secilenGun = _gunler.first;
   late Future<Set<int>> _dolu;
 
@@ -32,10 +36,10 @@ class _SahaTakvimEkraniState extends State<SahaTakvimEkrani> {
     _dolu = widget.vt.doluSaatler(widget.saha.id!, tarihAnahtari(_secilenGun));
   }
 
-  bool _gecmisMi(int saat) {
-    final simdi = DateTime.now();
-    return _secilenGun == bugun() && saat <= simdi.hour;
-  }
+  static DateTime get _dun => bugun().subtract(const Duration(days: 1));
+
+  static bool _gecmisMi(DateTime gun, int saat) =>
+      !baslangicAni(tarihAnahtari(gun), saat).isAfter(DateTime.now());
 
   Future<void> _rezervasyonYap(int saat) async {
     final rez = await Navigator.push<Rezervasyon>(
@@ -131,12 +135,12 @@ class _SahaTakvimEkraniState extends State<SahaTakvimEkrani> {
                     for (final saat in widget.saha.saatler)
                       _SaatKutusu(
                         saat: saat,
-                        renk: _gecmisMi(saat)
+                        renk: _gecmisMi(_secilenGun, saat)
                             ? Colors.grey
                             : dolu.contains(saat)
                                 ? Colors.red
                                 : Colors.green,
-                        onTap: _gecmisMi(saat) || dolu.contains(saat)
+                        onTap: _gecmisMi(_secilenGun, saat) || dolu.contains(saat)
                             ? null
                             : () => _rezervasyonYap(saat),
                       ),
@@ -178,13 +182,23 @@ class _SaatKutusu extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Center(
-          child: Text(
-            '${saat.toString().padLeft(2, '0')}:00',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: renk.shade800,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                saatGoster(saat),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: renk.shade800,
+                ),
+              ),
+              if (saat >= 24)
+                Text(
+                  'ertesi gün',
+                  style: TextStyle(fontSize: 11, color: renk.shade800),
+                ),
+            ],
           ),
         ),
       ),

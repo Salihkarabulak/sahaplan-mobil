@@ -1,3 +1,5 @@
+import '../utils/tarih.dart';
+
 /// Rezervasyon durumlari. Django projesindeki secenekler ile ayni.
 enum RezervasyonDurumu {
   beklemede('BEKLEMEDE', 'Beklemede'),
@@ -16,8 +18,8 @@ enum RezervasyonDurumu {
 class Rezervasyon {
   final int? id;
   final int sahaId;
-  final String tarih; // yyyy-MM-dd
-  final int saat; // baslangic saati
+  final String tarih; // yyyy-MM-dd, sahanin acildigi gun
+  final int saat; // baslangic saati; 24 ve uzeri ertesi gune ait
   final String adSoyad;
   final String telefon;
   final String takipKodu;
@@ -38,8 +40,11 @@ class Rezervasyon {
     this.sahaAdi,
   });
 
-  String get saatAraligi =>
-      '${saat.toString().padLeft(2, '0')}:00 - ${(saat + 1).toString().padLeft(2, '0')}:00';
+  /// Ekranda gosterilen gercek tarih ve saat: 23.12.2026 · 01:00 - 02:00
+  String get zamanMetni => '${tarihGoster(tarih, saat)} · ${saatAraligiGoster(saat)}';
+
+  /// Mac saati tamamen bitti mi?
+  bool get bittiMi => !baslangicAni(tarih, saat + 1).isAfter(DateTime.now());
 
   Map<String, Object?> toMap() => {
         'id': id,
