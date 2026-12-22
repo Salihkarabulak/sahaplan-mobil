@@ -111,6 +111,20 @@ class Veritabani {
         whereArgs: [sahaId],
       );
 
+  /// Sahaya ait, durumu ne olursa olsun tum rezervasyonlarin sayisi.
+  Future<int> rezervasyonSayisi(int sahaId) async {
+    final satirlar = await _db.rawQuery(
+        'SELECT COUNT(*) AS adet FROM rezervasyon WHERE saha_id = ?', [sahaId]);
+    return satirlar.first['adet'] as int;
+  }
+
+  /// Sahayi rezervasyonlariyla birlikte kalici olarak siler. SQLite'ta yabanci
+  /// anahtarlar varsayilan kapali oldugu icin rezervasyonlar ayrica silinir.
+  Future<void> sahaSil(int sahaId) => _db.transaction((islem) async {
+        await islem.delete('rezervasyon', where: 'saha_id = ?', whereArgs: [sahaId]);
+        await islem.delete('saha', where: 'id = ?', whereArgs: [sahaId]);
+      });
+
   // ---------------- Rezervasyon ----------------
 
   /// Verilen gun icin dolu (beklemede veya onayli) saatler.

@@ -202,6 +202,43 @@ class _SahalarSekmesiState extends State<_SahalarSekmesi> {
     if (eklendi == true && mounted) setState(_yukle);
   }
 
+  Future<void> _sahaSil(Saha saha) async {
+    final adet = await widget.vt.rezervasyonSayisi(saha.id!);
+    if (!mounted) return;
+    final onay = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Saha silinsin mi?'),
+        content: Text(
+          '"${saha.ad}" kalıcı olarak silinecek.'
+          '${adet > 0 ? ' Bu sahaya ait $adet rezervasyon kaydı da silinecek.' : ''}'
+          '\n\nBu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+    if (onay != true) return;
+    await widget.vt.sahaSil(saha.id!);
+    if (!mounted) return;
+    setState(_yukle);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${saha.ad} silindi.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -223,6 +260,12 @@ class _SahalarSekmesiState extends State<_SahalarSekmesi> {
               for (final s in sahalar)
                 Card(
                   child: SwitchListTile(
+                    secondary: IconButton(
+                      tooltip: 'Sahayı Sil',
+                      icon: const Icon(Icons.delete_outline),
+                      color: Theme.of(context).colorScheme.error,
+                      onPressed: () => _sahaSil(s),
+                    ),
                     title: Text(s.ad),
                     subtitle: Text(
                       '${s.turAdi} · ${s.saatlikUcret.toStringAsFixed(0)} TL · '

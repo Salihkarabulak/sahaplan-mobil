@@ -92,6 +92,21 @@ void main() {
     expect(await vt.doluSaatler(saha.id!, '2026-12-25'), {18});
   });
 
+  test('saha silinince yalnizca kendi rezervasyonlari silinir', () async {
+    final [silinecek, kalan, ...] = await vt.sahalar();
+    for (final s in [silinecek, kalan]) {
+      await vt.rezervasyonOlustur(
+        sahaId: s.id!, tarih: '2026-12-25', saat: 20,
+        adSoyad: 'Ali Veli', telefon: '5321234567',
+      );
+    }
+    await vt.sahaSil(silinecek.id!);
+    expect((await vt.sahalar(sadeceAktif: false)).map((s) => s.id),
+        isNot(contains(silinecek.id)));
+    expect(await vt.rezervasyonSayisi(silinecek.id!), 0);
+    expect(await vt.rezervasyonSayisi(kalan.id!), 1);
+  });
+
   test('surum 1 veritabani guncellenir, rezervasyonlar korunur', () async {
     final klasor = await Directory.systemTemp.createTemp('sahaplan_test');
     final yol = '${klasor.path}/eski.db';
