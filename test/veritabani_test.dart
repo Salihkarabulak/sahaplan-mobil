@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahaplan_mobil/data/veritabani.dart';
 import 'package:sahaplan_mobil/models/rezervasyon.dart';
@@ -88,6 +90,33 @@ void main() {
     bekleyen = await vt.rezervasyonlar(durum: RezervasyonDurumu.beklemede);
     expect(bekleyen, isEmpty);
     expect(await vt.doluSaatler(saha.id!, '2026-12-25'), {18});
+  });
+
+  test('surum 1 veritabani guncellenir, rezervasyonlar korunur', () async {
+    final klasor = await Directory.systemTemp.createTemp('sahaplan_test');
+    final yol = '${klasor.path}/eski.db';
+    final hazirlik = await Veritabani.ac(yol: yol);
+    final saha = (await hazirlik.sahalar()).firstWhere((s) => s.ad == 'Yıldız Halı Saha');
+    await hazirlik.rezervasyonOlustur(
+      sahaId: saha.id!, tarih: '2026-12-25', saat: 20,
+      adSoyad: 'Ali Veli', telefon: '5321234567',
+    );
+    await hazirlik.kapat();
+
+    // Surum 1'deki hale geri cevir.
+    final eski = await openDatabase(yol);
+    await eski.update('saha', {'ad': 'Yildiz Hali Saha', 'zemin': 'Suni Cim'},
+        where: 'id = ?', whereArgs: [saha.id]);
+    await eski.setVersion(1);
+    await eski.close();
+
+    final yeni = await Veritabani.ac(yol: yol);
+    final sonuc = (await yeni.sahalar()).firstWhere((s) => s.id == saha.id);
+    expect(sonuc.ad, 'Yıldız Halı Saha');
+    expect(sonuc.zemin, 'Suni Çim');
+    expect(await yeni.doluSaatler(saha.id!, '2026-12-25'), {20});
+    await yeni.kapat();
+    await klasor.delete(recursive: true);
   });
 
   test('telefon dogrulamasi Django ile ayni kurali uygular', () {

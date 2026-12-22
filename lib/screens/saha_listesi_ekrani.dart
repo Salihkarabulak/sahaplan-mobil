@@ -49,7 +49,7 @@ class _SahaListesiEkraniState extends State<SahaListesiEkrani> {
         title: const Text('SahaPlan'),
         actions: [
           IconButton(
-            tooltip: 'Yonetici Girisi',
+            tooltip: 'Yönetici Girişi',
             icon: const Icon(Icons.admin_panel_settings_outlined),
             onPressed: _yoneticiGirisi,
           ),
@@ -64,7 +64,7 @@ class _SahaListesiEkraniState extends State<SahaListesiEkrani> {
           final sahalar = snap.data!;
           if (sahalar.isEmpty) {
             return const Center(
-              child: Text('Su anda aktif hali saha bulunmamaktadir.'),
+              child: Text('Şu anda aktif halı saha bulunmamaktadır.'),
             );
           }
           return RefreshIndicator(

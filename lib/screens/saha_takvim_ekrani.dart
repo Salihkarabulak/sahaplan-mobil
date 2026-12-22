@@ -56,9 +56,9 @@ class _SahaTakvimEkraniState extends State<SahaTakvimEkrani> {
         context: context,
         builder: (_) => AlertDialog(
           icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
-          title: const Text('Talebiniz alindi'),
+          title: const Text('Talebiniz alındı'),
           content: Text(
-            'Rezervasyonunuz yonetici onayi bekliyor.\n\n'
+            'Rezervasyonunuz yönetici onayı bekliyor.\n\n'
             'Takip kodunuz: ${rez.takipKodu}',
             textAlign: TextAlign.center,
           ),
@@ -107,9 +107,9 @@ class _SahaTakvimEkraniState extends State<SahaTakvimEkrani> {
             child: Wrap(
               spacing: 16,
               children: [
-                _Aciklama(renk: Colors.green, metin: 'Bos'),
+                _Aciklama(renk: Colors.green, metin: 'Boş'),
                 _Aciklama(renk: Colors.red, metin: 'Dolu'),
-                _Aciklama(renk: Colors.grey, metin: 'Gecmis'),
+                _Aciklama(renk: Colors.grey, metin: 'Geçmiş'),
               ],
             ),
           ),
@@ -148,7 +148,7 @@ class _SahaTakvimEkraniState extends State<SahaTakvimEkrani> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Saatlik ucret: ${widget.saha.saatlikUcret.toStringAsFixed(0)} TL',
+              'Saatlik ücret: ${widget.saha.saatlikUcret.toStringAsFixed(0)} TL',
               textAlign: TextAlign.center,
               style: TextStyle(color: renk.primary, fontWeight: FontWeight.bold),
             ),

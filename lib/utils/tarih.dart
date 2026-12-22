@@ -1,4 +1,4 @@
-const _gunler = ['Pzt', 'Sal', 'Car', 'Per', 'Cum', 'Cmt', 'Paz'];
+const _gunler = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 String _iki(int n) => n.toString().padLeft(2, '0');
 

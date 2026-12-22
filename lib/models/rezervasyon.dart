@@ -1,9 +1,9 @@
 /// Rezervasyon durumlari. Django projesindeki secenekler ile ayni.
 enum RezervasyonDurumu {
   beklemede('BEKLEMEDE', 'Beklemede'),
-  onaylandi('ONAYLANDI', 'Onaylandi'),
+  onaylandi('ONAYLANDI', 'Onaylandı'),
   reddedildi('REDDEDILDI', 'Reddedildi'),
-  iptal('IPTAL', 'Iptal Edildi');
+  iptal('IPTAL', 'İptal Edildi');
 
   const RezervasyonDurumu(this.kod, this.etiket);
   final String kod; // veritabaninda tutulan deger

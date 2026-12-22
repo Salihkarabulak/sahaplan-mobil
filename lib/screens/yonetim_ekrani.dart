@@ -30,14 +30,14 @@ class _YoneticiPinDialogState extends State<YoneticiPinDialog> {
     if (_pin.text == yoneticiPin) {
       Navigator.pop(context, true);
     } else {
-      setState(() => _hata = 'PIN hatali');
+      setState(() => _hata = 'PIN hatalı');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Yonetici Girisi'),
+      title: const Text('Yönetici Girişi'),
       content: TextField(
         controller: _pin,
         autofocus: true,
@@ -49,9 +49,9 @@ class _YoneticiPinDialogState extends State<YoneticiPinDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Vazgec'),
+          child: const Text('Vazgeç'),
         ),
-        FilledButton(onPressed: _kontrolEt, child: const Text('Giris')),
+        FilledButton(onPressed: _kontrolEt, child: const Text('Giriş')),
       ],
     );
   }
@@ -69,7 +69,7 @@ class YonetimEkrani extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Yonetim'),
+          title: const Text('Yönetim'),
           bottom: const TabBar(
             tabs: [
               Tab(icon: Icon(Icons.inbox_outlined), text: 'Talepler'),

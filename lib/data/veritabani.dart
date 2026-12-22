@@ -8,7 +8,7 @@ import '../models/saha.dart';
 /// Ayni saate aktif (beklemede/onayli) baska bir rezervasyon varsa firlatilir.
 class SaatDoluHatasi implements Exception {
   @override
-  String toString() => 'Bu saat az once baskasi tarafindan alindi.';
+  String toString() => 'Bu saat az önce başkası tarafından alındı.';
 }
 
 /// Uygulamanin tum veritabani islemleri (SQLite).
@@ -22,7 +22,7 @@ class Veritabani {
     final dbYolu = yol ?? 'sahaplan.db';
     final db = await openDatabase(
       dbYolu,
-      version: 1,
+      version: 2,
       onCreate: (db, _) async {
         await db.execute('''
           CREATE TABLE saha (
@@ -56,16 +56,36 @@ class Veritabani {
 
         if (ornekVeri) {
           for (final s in const [
-            Saha(ad: 'Yildiz Hali Saha', saatlikUcret: 1200, zemin: 'Suni Cim'),
+            Saha(ad: 'Yıldız Halı Saha', saatlikUcret: 1200, zemin: 'Suni Çim'),
             Saha(ad: 'Merkez Spor Tesisi', saatlikUcret: 1500, acilisSaati: 10, kapanisSaati: 24),
-            Saha(ad: 'Sahil Acik Saha', kapaliMi: false, saatlikUcret: 900, acilisSaati: 8, kapanisSaati: 22),
+            Saha(ad: 'Sahil Açık Saha', kapaliMi: false, saatlikUcret: 900, acilisSaati: 8, kapanisSaati: 22),
           ]) {
             await db.insert('saha', s.toMap()..remove('id'));
           }
         }
       },
+      onUpgrade: (db, eskiSurum, _) async {
+        if (eskiSurum < 2) await _turkceHarfleriDuzelt(db);
+      },
     );
     return Veritabani._(db);
+  }
+
+  /// Surum 1'deki ornek veriler Turkce harfsiz kaydedilmisti. Yeni ad zaten
+  /// kullaniliyorsa (UNIQUE) o satira dokunulmaz.
+  static Future<void> _turkceHarfleriDuzelt(Database db) async {
+    const adlar = {
+      'Yildiz Hali Saha': 'Yıldız Halı Saha',
+      'Sahil Acik Saha': 'Sahil Açık Saha',
+    };
+    for (final MapEntry(key: eski, value: yeni) in adlar.entries) {
+      await db.update('saha', {'ad': yeni},
+          where: 'ad = ?',
+          whereArgs: [eski],
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+    await db.update('saha', {'zemin': 'Suni Çim'},
+        where: 'zemin = ?', whereArgs: ['Suni Cim']);
   }
 
   Future<void> kapat() => _db.close();

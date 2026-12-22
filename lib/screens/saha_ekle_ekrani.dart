@@ -17,7 +17,7 @@ class SahaEkleEkrani extends StatefulWidget {
 class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
   final _form = GlobalKey<FormState>();
   final _ad = TextEditingController();
-  final _zemin = TextEditingController(text: 'Suni Cim');
+  final _zemin = TextEditingController(text: 'Suni Çim');
   final _ucret = TextEditingController();
   bool _kapaliMi = true;
   int _acilis = 9;
@@ -78,14 +78,14 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
           children: [
             TextFormField(
               controller: _ad,
-              decoration: const InputDecoration(labelText: 'Saha Adi', border: OutlineInputBorder()),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Saha adi gerekli' : null,
+              decoration: const InputDecoration(labelText: 'Saha Adı', border: OutlineInputBorder()),
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Saha adı gerekli' : null,
             ),
             const SizedBox(height: 12),
             SegmentedButton<bool>(
               segments: const [
-                ButtonSegment(value: true, label: Text('Kapali'), icon: Icon(Icons.home_work_outlined)),
-                ButtonSegment(value: false, label: Text('Acik'), icon: Icon(Icons.wb_sunny_outlined)),
+                ButtonSegment(value: true, label: Text('Kapalı'), icon: Icon(Icons.home_work_outlined)),
+                ButtonSegment(value: false, label: Text('Açık'), icon: Icon(Icons.wb_sunny_outlined)),
               ],
               selected: {_kapaliMi},
               onSelectionChanged: (s) => setState(() => _kapaliMi = s.first),
@@ -93,20 +93,20 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _zemin,
-              decoration: const InputDecoration(labelText: 'Zemin Turu', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Zemin Türü', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _ucret,
               decoration: const InputDecoration(
-                labelText: 'Saatlik Ucret',
+                labelText: 'Saatlik Ücret',
                 suffixText: 'TL',
                 border: OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               validator: (v) {
                 final u = double.tryParse((v ?? '').replaceAll(',', '.'));
-                return (u == null || u <= 0) ? "Saatlik ucret 0'dan buyuk olmalidir" : null;
+                return (u == null || u <= 0) ? "Saatlik ücret 0'dan büyük olmalıdır" : null;
               },
             ),
             const SizedBox(height: 12),
@@ -114,7 +114,7 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
               children: [
                 Expanded(
                   child: _saatSecici(
-                    etiket: 'Acilis',
+                    etiket: 'Açılış',
                     deger: _acilis,
                     secenekler: [for (var i = 0; i <= 23; i++) i],
                     degisti: (v) => _acilis = v,
@@ -123,7 +123,7 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _saatSecici(
-                    etiket: 'Kapanis',
+                    etiket: 'Kapanış',
                     deger: _kapanis,
                     secenekler: [for (var i = 1; i <= 24; i++) i],
                     degisti: (v) => _kapanis = v,
@@ -134,7 +134,7 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
             if (_kapanis <= _acilis)
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('Kapanis saati acilis saatinden sonra olmali.',
+                child: Text('Kapanış saati açılış saatinden sonra olmalı.',
                     style: TextStyle(color: Colors.red)),
               ),
             const SizedBox(height: 24),

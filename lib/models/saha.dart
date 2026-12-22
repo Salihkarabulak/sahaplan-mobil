@@ -13,14 +13,14 @@ class Saha {
     this.id,
     required this.ad,
     this.kapaliMi = true,
-    this.zemin = 'Suni Cim',
+    this.zemin = 'Suni Çim',
     required this.saatlikUcret,
     this.acilisSaati = 9,
     this.kapanisSaati = 23,
     this.aktifMi = true,
   });
 
-  String get turAdi => kapaliMi ? 'Kapali Saha' : 'Acik Saha';
+  String get turAdi => kapaliMi ? 'Kapalı Saha' : 'Açık Saha';
 
   /// Sahada rezervasyon yapilabilecek baslangic saatleri (orn. 9, 10, ... 22).
   List<int> get saatler =>

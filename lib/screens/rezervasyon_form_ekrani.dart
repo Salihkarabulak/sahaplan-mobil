@@ -86,7 +86,7 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
               ),
               textCapitalization: TextCapitalization.words,
               validator: (v) => (v == null || v.trim().length < 3)
-                  ? 'Ad soyad en az 3 karakter olmali'
+                  ? 'Ad soyad en az 3 karakter olmalı'
                   : null,
             ),
             const SizedBox(height: 12),
@@ -100,13 +100,13 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
               keyboardType: TextInputType.phone,
               validator: (v) => telefonRegex.hasMatch((v ?? '').replaceAll(' ', ''))
                   ? null
-                  : 'Gecerli bir cep telefonu giriniz (Orn: 5321234567)',
+                  : 'Geçerli bir cep telefonu giriniz (Örn: 5321234567)',
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _gonderiliyor ? null : _gonder,
               icon: const Icon(Icons.send),
-              label: const Text('Talep Gonder'),
+              label: const Text('Talep Gönder'),
             ),
           ],
         ),
