@@ -10,7 +10,7 @@ Sunucu gerektirmez; tüm veriler telefonda **SQLite** (`sqflite`) ile tutulur.
 | Saha listesi | Aktif halı sahaları listeler (ilk açılışta 3 örnek saha gelir) |
 | Saha takvimi | Önümüzdeki 7 gün için saatleri gösterir: boş / dolu / geçmiş (gece yarısından sonra kapanan sahalar dahil) |
 | Rezervasyon talebi | Ad soyad + telefon alır, `TKP-XXXXXX` takip kodu üretir |
-| Yönetim (PIN: `1234`) | Bekleyen talepleri onaylar/reddeder, onaylananları listeler ve iptal eder, saha ekler ve siler, sahayı aktif/pasif yapar |
+| Yönetim (PIN: `1234`) | Bekleyen talepleri onaylar/reddeder, onaylananları listeler ve iptal eder, saha ekler, düzenler ve siler, sahayı aktif/pasif yapar |
 
 ## Django projesinden farkları
 

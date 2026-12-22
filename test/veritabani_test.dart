@@ -137,6 +137,39 @@ void main() {
     expect(await vt.rezervasyonlar(durum: RezervasyonDurumu.onaylandi), isEmpty);
   });
 
+  test('saha guncellenir, acikta rezervasyon birakan saatler reddedilir', () async {
+    final id = await vt.sahaEkle(const Saha(
+        ad: 'Gece', saatlikUcret: 1000, acilisSaati: 10, kapanisSaati: 2, aktifMi: false));
+    final yarin = tarihAnahtari(bugun().add(const Duration(days: 1)));
+    final dun = tarihAnahtari(bugun().subtract(const Duration(days: 2)));
+    final rez = await vt.rezervasyonOlustur(
+      sahaId: id, tarih: yarin, saat: 25, adSoyad: 'Ali Veli', telefon: '5321234567',
+    );
+    // Bitmis rezervasyon degisikligi engellemez.
+    await vt.rezervasyonOlustur(
+      sahaId: id, tarih: dun, saat: 25, adSoyad: 'Ali Veli', telefon: '5321234567',
+    );
+    Saha yeni(int kapanis) => Saha(
+        id: id, ad: 'Yeni Ad', saatlikUcret: 1250.5,
+        acilisSaati: 10, kapanisSaati: kapanis, aktifMi: false);
+    Future<Saha> oku() async =>
+        (await vt.sahalar(sadeceAktif: false)).firstWhere((s) => s.id == id);
+
+    await expectLater(() => vt.sahaGuncelle(yeni(24)),
+        throwsA(isA<SaatDisiRezervasyonHatasi>().having((e) => e.adet, 'adet', 1)));
+    expect((await oku()).ad, 'Gece');
+
+    await vt.sahaGuncelle(yeni(3));
+    final saha = await oku();
+    expect((saha.ad, saha.saatlikUcret, saha.kapanisSaati, saha.aktifMi),
+        ('Yeni Ad', 1250.5, 3, false));
+    expect(await vt.doluSaatler(id, yarin), {25});
+
+    await vt.durumGuncelle(rez.id!, RezervasyonDurumu.iptal);
+    await vt.sahaGuncelle(yeni(24));
+    expect((await oku()).kapanisSaati, 24);
+  });
+
   test('surum 1 veritabani guncellenir, rezervasyonlar korunur', () async {
     final klasor = await Directory.systemTemp.createTemp('sahaplan_test');
     final yol = '${klasor.path}/eski.db';

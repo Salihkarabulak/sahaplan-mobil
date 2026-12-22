@@ -233,4 +233,58 @@ void main() {
     final dolu = await tester.runAsync(() => vt.doluSaatler(1, tarihAnahtari(yarin)));
     expect(dolu, isEmpty);
   });
+
+  testWidgets('saha duzenlenir, form eski bilgilerle dolu gelir', (tester) async {
+    tester.view.physicalSize = const Size(360, 780); // dar telefon
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vt = (await tester.runAsync(
+      () => Veritabani.ac(yol: inMemoryDatabasePath),
+    ))!;
+    addTearDown(() => tester.runAsync(vt.kapat));
+
+    Future<void> bekle() async {
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(SahaPlanUygulamasi(vt: vt));
+    await bekle();
+    await tester.tap(find.byTooltip('Yönetici Girişi'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.tap(find.text('Giriş'));
+    await bekle();
+    await tester.tap(find.text('Sahalar'));
+    await bekle();
+    await tester.tap(find.descendant(
+      of: find.widgetWithText(SwitchListTile, 'Yıldız Halı Saha'),
+      matching: find.byTooltip('Sahayı Düzenle'),
+    ));
+    await bekle();
+
+    final ad = find.widgetWithText(TextFormField, 'Saha Adı');
+    final ucret = find.widgetWithText(TextFormField, 'Saatlik Ücret');
+    expect(find.descendant(of: ad, matching: find.text('Yıldız Halı Saha')), findsOneWidget);
+    expect(find.descendant(of: ucret, matching: find.text('1200')), findsOneWidget);
+
+    // Baska sahanin adi kabul edilmez.
+    await tester.enterText(ad, 'Merkez Spor Tesisi');
+    await tester.tap(find.text('Kaydet'));
+    await bekle();
+    expect(find.text('Sahayı Düzenle'), findsOneWidget);
+
+    await tester.enterText(ad, 'Yıldız Arena');
+    await tester.enterText(ucret, '1350');
+    await tester.tap(find.text('Kaydet'));
+    await bekle();
+    await tester.pageBack();
+    await bekle();
+    expect(find.text('Yıldız Arena'), findsOneWidget);
+    expect(find.textContaining('1350 TL'), findsOneWidget);
+    expect(find.text('Yıldız Halı Saha'), findsNothing);
+  });
 }

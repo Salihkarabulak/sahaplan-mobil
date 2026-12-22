@@ -11,6 +11,17 @@ class SaatDoluHatasi implements Exception {
   String toString() => 'Bu saat az önce başkası tarafından alındı.';
 }
 
+/// Saha saatleri degisince acikta kalacak aktif rezervasyon varsa firlatilir.
+class SaatDisiRezervasyonHatasi implements Exception {
+  const SaatDisiRezervasyonHatasi(this.adet);
+  final int adet;
+
+  @override
+  String toString() =>
+      'Yeni saatlerin dışında kalan $adet aktif rezervasyon var. '
+      'Önce onları reddedin veya iptal edin.';
+}
+
 /// Uygulamanin tum veritabani islemleri (SQLite).
 class Veritabani {
   Veritabani._(this._db);
@@ -103,6 +114,24 @@ class Veritabani {
 
   Future<int> sahaEkle(Saha saha) =>
       _db.insert('saha', saha.toMap()..remove('id'));
+
+  /// Saha bilgilerini gunceller. Bitmemis aktif rezervasyonlardan biri yeni
+  /// saatlerin disinda kaliyorsa [SaatDisiRezervasyonHatasi] firlatir.
+  Future<void> sahaGuncelle(Saha saha) => _db.transaction((islem) async {
+        final satirlar = await islem.query(
+          'rezervasyon',
+          where: "saha_id = ? AND durum IN ('BEKLEMEDE', 'ONAYLANDI')",
+          whereArgs: [saha.id],
+        );
+        final saatler = saha.saatler.toSet();
+        final disarida = satirlar
+            .map(Rezervasyon.fromMap)
+            .where((r) => !r.bittiMi && !saatler.contains(r.saat))
+            .length;
+        if (disarida > 0) throw SaatDisiRezervasyonHatasi(disarida);
+        await islem.update('saha', saha.toMap()..remove('id'),
+            where: 'id = ?', whereArgs: [saha.id]);
+      });
 
   Future<void> sahaAktiflikDegistir(int sahaId, bool aktif) => _db.update(
         'saha',

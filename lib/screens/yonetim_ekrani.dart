@@ -299,12 +299,13 @@ class _SahalarSekmesiState extends State<_SahalarSekmesi> {
     _sahalar = widget.vt.sahalar(sadeceAktif: false);
   }
 
-  Future<void> _sahaEkle() async {
-    final eklendi = await Navigator.push<bool>(
+  /// [saha] verilmezse yeni saha ekler, verilirse onu duzenler.
+  Future<void> _sahaFormu([Saha? saha]) async {
+    final kaydedildi = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => SahaEkleEkrani(vt: widget.vt)),
+      MaterialPageRoute(builder: (_) => SahaEkleEkrani(vt: widget.vt, saha: saha)),
     );
-    if (eklendi == true && mounted) setState(_yukle);
+    if (kaydedildi == true && mounted) setState(_yukle);
   }
 
   Future<void> _sahaSil(Saha saha) async {
@@ -348,7 +349,7 @@ class _SahalarSekmesiState extends State<_SahalarSekmesi> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _sahaEkle,
+        onPressed: _sahaFormu,
         icon: const Icon(Icons.add),
         label: const Text('Saha Ekle'),
       ),
@@ -365,11 +366,25 @@ class _SahalarSekmesiState extends State<_SahalarSekmesi> {
               for (final s in sahalar)
                 Card(
                   child: SwitchListTile(
-                    secondary: IconButton(
-                      tooltip: 'Sahayı Sil',
-                      icon: const Icon(Icons.delete_outline),
-                      color: Theme.of(context).colorScheme.error,
-                      onPressed: () => _sahaSil(s),
+                    contentPadding: const EdgeInsets.only(left: 4, right: 12),
+                    horizontalTitleGap: 4,
+                    secondary: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Sahayı Sil',
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.delete_outline),
+                          color: Theme.of(context).colorScheme.error,
+                          onPressed: () => _sahaSil(s),
+                        ),
+                        IconButton(
+                          tooltip: 'Sahayı Düzenle',
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _sahaFormu(s),
+                        ),
+                      ],
                     ),
                     title: Text(s.ad),
                     subtitle: Text(

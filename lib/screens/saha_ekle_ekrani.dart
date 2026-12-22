@@ -5,11 +5,13 @@ import '../data/veritabani.dart';
 import '../models/saha.dart';
 import '../utils/tarih.dart';
 
-/// Yonetici icin yeni saha ekleme formu. Eklenirse `true` ile geri doner.
+/// Yonetici icin saha formu: [saha] verilmezse yeni saha ekler, verilirse onu
+/// duzenler. Kaydedilirse `true` ile geri doner.
 class SahaEkleEkrani extends StatefulWidget {
-  const SahaEkleEkrani({super.key, required this.vt});
+  const SahaEkleEkrani({super.key, required this.vt, this.saha});
 
   final Veritabani vt;
+  final Saha? saha;
 
   @override
   State<SahaEkleEkrani> createState() => _SahaEkleEkraniState();
@@ -17,12 +19,16 @@ class SahaEkleEkrani extends StatefulWidget {
 
 class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
   final _form = GlobalKey<FormState>();
-  final _ad = TextEditingController();
-  final _zemin = TextEditingController(text: 'Suni Çim');
-  final _ucret = TextEditingController();
-  bool _kapaliMi = true;
-  int _acilis = 9;
-  int _kapanis = 23;
+  late final _ad = TextEditingController(text: widget.saha?.ad);
+  late final _zemin = TextEditingController(text: widget.saha?.zemin ?? 'Suni Çim');
+  late final _ucret = TextEditingController(text: _ucretMetni(widget.saha?.saatlikUcret));
+  late bool _kapaliMi = widget.saha?.kapaliMi ?? true;
+  late int _acilis = widget.saha?.acilisSaati ?? 9;
+  late int _kapanis = widget.saha?.kapanisSaati ?? 23;
+
+  /// 1200.0 -> 1200, 1250.5 -> 1250.5
+  static String? _ucretMetni(double? ucret) =>
+      ucret?.toString().replaceFirst(RegExp(r'\.0$'), '');
 
   @override
   void dispose() {
@@ -35,15 +41,25 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
   Future<void> _kaydet() async {
     if (!_form.currentState!.validate()) return;
     try {
-      await widget.vt.sahaEkle(Saha(
+      final saha = Saha(
+        id: widget.saha?.id,
         ad: _ad.text.trim(),
         kapaliMi: _kapaliMi,
         zemin: _zemin.text.trim(),
         saatlikUcret: double.parse(_ucret.text.replaceAll(',', '.')),
         acilisSaati: _acilis,
         kapanisSaati: _kapanis,
-      ));
+        aktifMi: widget.saha?.aktifMi ?? true,
+      );
+      if (saha.id == null) {
+        await widget.vt.sahaEkle(saha);
+      } else {
+        await widget.vt.sahaGuncelle(saha);
+      }
       if (mounted) Navigator.pop(context, true);
+    } on SaatDisiRezervasyonHatasi catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     } on DatabaseException catch (e) {
       if (!mounted || !e.isUniqueConstraintError()) rethrow;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -71,7 +87,7 @@ class _SahaEkleEkraniState extends State<SahaEkleEkrani> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Saha Ekle')),
+      appBar: AppBar(title: Text(widget.saha == null ? 'Saha Ekle' : 'Sahayı Düzenle')),
       body: Form(
         key: _form,
         child: ListView(
