@@ -14,12 +14,14 @@ class RezervasyonFormEkrani extends StatefulWidget {
     required this.saha,
     required this.tarih,
     required this.saat,
+    required this.kullaniciId,
   });
 
   final Veritabani vt;
   final Saha saha;
-  final String tarih;
+  final String tarih; // yyyy-MM-dd
   final int saat;
+  final int kullaniciId; // Talebi acan musteri hesabi
 
   @override
   State<RezervasyonFormEkrani> createState() => _RezervasyonFormEkraniState();
@@ -29,15 +31,18 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
   final _form = GlobalKey<FormState>();
   final _ad = TextEditingController();
   final _telefon = TextEditingController();
-  bool _gonderiliyor = false;
+  bool _gonderiliyor = false; // Cift tiklamayla iki kayit olusmasin.
 
   @override
   void dispose() {
+    // Controller'lar ekran kapaninca birakilmali.
     _ad.dispose();
     _telefon.dispose();
     super.dispose();
   }
 
+  /// Form gecerliyse talebi kaydeder.
+  /// Saat bu arada dolduysa uyari gosterilir ve takvime donulur.
   Future<void> _gonder() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _gonderiliyor = true);
@@ -48,6 +53,7 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
         saat: widget.saat,
         adSoyad: _ad.text,
         telefon: _telefon.text.replaceAll(' ', ''),
+        kullaniciId: widget.kullaniciId,
       );
       if (mounted) Navigator.pop(context, rez);
     } on SaatDoluHatasi catch (e) {
@@ -66,6 +72,7 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Secilen saha ve saat, formun ustunde ozet olarak durur.
             Card(
               child: ListTile(
                 leading: const Icon(Icons.event_available),
@@ -73,7 +80,9 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
                 subtitle: Text(
                   '${tarihGoster(widget.tarih, widget.saat)} · ${saatAraligiGoster(widget.saat)}',
                 ),
-                trailing: Text('${widget.saha.saatlikUcret.toStringAsFixed(0)} TL'),
+                trailing: Text(
+                  '${widget.saha.saatlikUcret.toStringAsFixed(0)} TL',
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -98,7 +107,8 @@ class _RezervasyonFormEkraniState extends State<RezervasyonFormEkrani> {
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
-              validator: (v) => telefonRegex.hasMatch((v ?? '').replaceAll(' ', ''))
+              validator: (v) =>
+                  telefonRegex.hasMatch((v ?? '').replaceAll(' ', ''))
                   ? null
                   : 'Geçerli bir cep telefonu giriniz (Örn: 5321234567)',
             ),

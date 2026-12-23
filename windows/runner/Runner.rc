@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.grup17" "\0"
-            VALUE "FileDescription", "sahaplan_mobil" "\0"
+            VALUE "FileDescription", "SahaPlan" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "sahaplan_mobil" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.grup17. All rights reserved." "\0"
             VALUE "OriginalFilename", "sahaplan_mobil.exe" "\0"
-            VALUE "ProductName", "sahaplan_mobil" "\0"
+            VALUE "ProductName", "SahaPlan" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

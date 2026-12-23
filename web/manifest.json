@@ -1,11 +1,11 @@
 {
-    "name": "sahaplan_mobil",
-    "short_name": "sahaplan_mobil",
+    "name": "SahaPlan",
+    "short_name": "SahaPlan",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "SahaPlan hali saha rezervasyon uygulamasi.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
